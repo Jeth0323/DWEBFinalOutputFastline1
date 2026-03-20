@@ -1,8 +1,8 @@
 <?php
-$host = 'localhost';
-$dbname = 'fl_db';
-$user = 'root';
-$pass = '';
+$host   = getenv('DB_HOST') ?: 'localhost';
+$dbname = getenv('DB_NAME') ?: 'fl_db';
+$user   = getenv('DB_USER') ?: 'root';
+$pass   = getenv('DB_PASS') ?: '';
 
 try {
     $pdo = new PDO("mysql:host=$host;dbname=$dbname;charset=utf8", $user, $pass);
@@ -11,4 +11,4 @@ try {
     http_response_code(500);
     echo json_encode(['success' => false, 'error' => 'DB connection failed']);
     exit;
-}?>
+}
