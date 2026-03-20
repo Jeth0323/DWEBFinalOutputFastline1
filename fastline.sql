@@ -1,62 +1,165 @@
 CREATE DATABASE IF NOT EXISTS fl_db;
 USE fl_db;
 
+-- ── Tables ────────────────────────────────────────────────
+
 CREATE TABLE IF NOT EXISTS hotlines (
-    id INT AUTO_INCREMENT PRIMARY KEY,
-    name VARCHAR(100) NOT NULL,
-    category ENUM('police','medical','fire','disaster') NOT NULL,
-    phone VARCHAR(30) NOT NULL,
+    id          INT AUTO_INCREMENT PRIMARY KEY,
+    name        VARCHAR(150)  NOT NULL,
+    category    ENUM('police','medical','fire','disaster') NOT NULL,
+    phone       VARCHAR(80)   NOT NULL,
     description VARCHAR(255),
-    city VARCHAR(50) DEFAULT 'national',
-    barangay VARCHAR(100) DEFAULT 'all',
-    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+    city        VARCHAR(60)   DEFAULT 'national',
+    barangay    VARCHAR(100)  DEFAULT 'all',
+    is_active   TINYINT(1)    NOT NULL DEFAULT 1,
+    created_at  TIMESTAMP     DEFAULT CURRENT_TIMESTAMP
 );
 
 CREATE TABLE IF NOT EXISTS admin_users (
-    id INT AUTO_INCREMENT PRIMARY KEY,
-    username VARCHAR(50) UNIQUE NOT NULL,
-    password VARCHAR(255) NOT NULL,
-    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+    id         INT AUTO_INCREMENT PRIMARY KEY,
+    username   VARCHAR(50)  UNIQUE NOT NULL,
+    password   VARCHAR(255) NOT NULL,
+    created_at TIMESTAMP    DEFAULT CURRENT_TIMESTAMP
 );
 
 CREATE TABLE IF NOT EXISTS users (
-    id INT AUTO_INCREMENT PRIMARY KEY,
-    full_name VARCHAR(100) NOT NULL,
-    email VARCHAR(100) UNIQUE NOT NULL,
-    username VARCHAR(50) UNIQUE NOT NULL,
-    password VARCHAR(255) NOT NULL,
-    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+    id         INT AUTO_INCREMENT PRIMARY KEY,
+    full_name  VARCHAR(100) NOT NULL,
+    email      VARCHAR(100) UNIQUE NOT NULL,
+    username   VARCHAR(50)  UNIQUE NOT NULL,
+    password   VARCHAR(255) NOT NULL,
+    created_at TIMESTAMP    DEFAULT CURRENT_TIMESTAMP
 );
 
 CREATE TABLE IF NOT EXISTS favorites (
-    id INT AUTO_INCREMENT PRIMARY KEY,
-    user_id INT,
+    id         INT AUTO_INCREMENT PRIMARY KEY,
+    user_id    INT,
     session_id VARCHAR(100),
     hotline_id INT NOT NULL,
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     FOREIGN KEY (hotline_id) REFERENCES hotlines(id) ON DELETE CASCADE,
-    FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+    FOREIGN KEY (user_id)    REFERENCES users(id)    ON DELETE CASCADE
 );
 
+CREATE TABLE IF NOT EXISTS notifications (
+    id         INT AUTO_INCREMENT PRIMARY KEY,
+    title      VARCHAR(150) NOT NULL,
+    message    TEXT         NOT NULL,
+    type       ENUM('info','warning','emergency') DEFAULT 'info',
+    is_active  TINYINT(1)   DEFAULT 1,
+    created_by VARCHAR(50),
+    created_at TIMESTAMP    DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE TABLE IF NOT EXISTS activity_logs (
+    id             INT AUTO_INCREMENT PRIMARY KEY,
+    admin_username VARCHAR(50)  NOT NULL,
+    action         VARCHAR(100) NOT NULL,
+    details        VARCHAR(255),
+    created_at     TIMESTAMP    DEFAULT CURRENT_TIMESTAMP
+);
+
+-- ── National Hotlines ─────────────────────────────────────
+
 INSERT INTO hotlines (name, category, phone, description, city, barangay) VALUES
-('PNP Emergency Hotline',             'police',  '911',            'National Police Emergency Hotline',      'national',     'all'),
-('Mabalacat Police Station',          'police',  '(045) 458-1234', 'Mabalacat City Police Station',          'mabalacat',    'all'),
-('Angeles City Police',               'police',  '(045) 888-3333', 'Angeles City Police Station',            'angeles',      'all'),
-('Barangay Tanod - Dau',              'police',  '(045) 458-5678', 'Barangay Security Officers',             'mabalacat',    'Dau'),
-('Emergency Medical Services',        'medical', '911',            'National Emergency Medical Services',    'national',     'all'),
-('Mabalacat City Health Office',      'medical', '(045) 458-2222', 'City Health Office Emergency',           'mabalacat',    'all'),
-('AUF Medical Center',                'medical', '(045) 888-4444', 'Hospital Emergency Room',                'angeles',      'all'),
-('Red Cross Pampanga',                'medical', '(045) 961-2294', 'Emergency Medical Response',             'san_fernando', 'all'),
-('Barangay Health Center - Dau',      'medical', '(045) 458-3456', 'Barangay Health Services',               'mabalacat',    'Dau'),
-('Bureau of Fire Protection',         'fire',    '911',            'National Fire Emergency',                'national',     'all'),
-('Mabalacat Fire Station',            'fire',    '(045) 458-3333', 'City Fire Department',                   'mabalacat',    'all'),
-('Angeles City Fire Department',      'fire',    '(045) 888-2222', 'Fire and Rescue Services',               'angeles',      'all'),
-('BFP San Fernando',                  'fire',    '(045) 961-2345', 'Fire Protection Bureau',                 'san_fernando', 'all'),
-('NDRRMC Hotline',                    'disaster','911-1406',       'National Disaster Risk Reduction',       'national',     'all'),
-('Mabalacat DRRMO',                   'disaster','(045) 458-4444', 'Disaster Risk Reduction Management',     'mabalacat',    'all'),
-('PAGASA Weather Updates',            'disaster','(02) 8284-0800', 'Weather Information and Warnings',       'national',     'all'),
-('Angeles City DRRM',                 'disaster','(045) 888-5555', 'Disaster Response Management',           'angeles',      'all'),
-('Barangay Emergency Response - Dau', 'disaster','(045) 458-6789', 'Local Disaster Response Team',           'mabalacat',    'Dau');
+('PNP Emergency Hotline',           'police',  '911',             'National Police Emergency Hotline',                  'national', 'all'),
+('NBI Hotline',                     'police',  '(02) 8523-8231',  'National Bureau of Investigation',                   'national', 'all'),
+('Emergency Medical Services',      'medical', '911',             'National Emergency Medical Services',                'national', 'all'),
+('DOH Health Emergency Hotline',    'medical', '1555',            'Department of Health Emergency Assistance',          'national', 'all'),
+('Philippine Red Cross Hotline',    'medical', '143',             'Red Cross Emergency & Blood Services',               'national', 'all'),
+('Bureau of Fire Protection',       'fire',    '911',             'National Fire Emergency Hotline',                    'national', 'all'),
+('BFP Trunk Line',                  'fire',    '(02) 8426-0246',  'Bureau of Fire Protection National Office',          'national', 'all'),
+('NDRRMC Operations Center',        'disaster','(02) 8911-5061',  'National Disaster Risk Reduction & Management',      'national', 'all'),
+('PAGASA Weather Forecast',         'disaster','(02) 8284-0800',  'Philippine Atmospheric Geophysical & Astronomical Services', 'national', 'all'),
+('PHIVOLCS Earthquake Info',        'disaster','(02) 8929-9254',  'Philippine Institute of Volcanology & Seismology',   'national', 'all'),
+('Rescue 161',                      'disaster','161',             'National Search & Rescue Hotline',                   'national', 'all'),
+
+-- ── Police – San Fernando ─────────────────────────────────
+('PNP Regional Office 3 – RTOC',    'police',  '(045) 435-1980',  'Police Regional Office 3 Tactical Operations Center, Camp Olivas', 'san_fernando', 'all'),
+('Pampanga Police Provincial Office','police', '(045) 961-1307',  'PPO Compound, City of San Fernando',                 'san_fernando', 'all'),
+('San Fernando City Police Station','police',  '(045) 961-2222',  'City of San Fernando Police Station',                'san_fernando', 'all'),
+
+-- ── Police – Angeles City ─────────────────────────────────
+('Angeles City Police Station',     'police',  '(045) 322-2870',  'Angeles City Police Station, Sto. Rosario St.',      'angeles', 'all'),
+('Angeles City Police – Mobile',    'police',  '0917-548-7116',   'Angeles City Police Mobile Hotline',                 'angeles', 'all'),
+
+-- ── Police – Mabalacat ────────────────────────────────────
+('Mabalacat City Police Station',   'police',  '(045) 331-4176',  'Mabalacat City Police Station, Dau',                 'mabalacat', 'all'),
+('Mabalacat City Police – Mobile',  'police',  '0998-598-5340',   'Mabalacat City Police Mobile Hotline',               'mabalacat', 'all'),
+
+-- ── Police – Other Municipalities ────────────────────────
+('Mexico Municipal Police',         'police',  '(045) 960-3333',  'Mexico Municipal Police Station, Pampanga',          'mexico', 'all'),
+('Lubao Municipal Police',          'police',  '(045) 961-0107',  'Lubao Municipal Police Station',                     'lubao', 'all'),
+('Apalit Municipal Police',         'police',  '(045) 885-1234',  'Apalit Municipal Police Station',                    'apalit', 'all'),
+('Guagua Municipal Police',         'police',  '(045) 900-1234',  'Guagua Municipal Police Station',                    'guagua', 'all'),
+('Porac Municipal Police',          'police',  '(045) 436-0100',  'Porac Municipal Police Station',                     'porac', 'all'),
+
+-- ── Medical – San Fernando ────────────────────────────────
+('San Fernandino Hospital',         'medical', '(045) 961-5105',  'McArthur Highway, City of San Fernando – Emergency 24/7',          'san_fernando', 'all'),
+('San Fernandino Hospital Mobile',  'medical', '0969-473-5395',   'San Fernandino Hospital Smart Mobile Line',                        'san_fernando', 'all'),
+('VL Makabali Memorial Hospital',   'medical', '(045) 961-2234',  'B. Mendoza St., Brgy. Sto. Rosario, City of San Fernando',         'san_fernando', 'Santo Rosario'),
+('Jose B. Lingad Memorial Regional Hospital','medical','(045) 435-0888','Gov. F. Halili Ave., Dolores, City of San Fernando',           'san_fernando', 'Dolores'),
+('Our Lady of Mt. Carmel Medical Center','medical','(045) 961-3881','Km 78 McArthur Highway, Brgy. Saguin, City of San Fernando',      'san_fernando', 'Saguin'),
+('City of San Fernando Health Office','medical','(045) 961-8039', 'City Health Office Emergency Services',                            'san_fernando', 'all'),
+('San Fernando Doctors Hospital',   'medical', '(045) 963-6660',  'City of San Fernando – Private Tertiary Hospital',                 'san_fernando', 'all'),
+
+-- ── Medical – Angeles City ────────────────────────────────
+('AUF Medical Center',              'medical', '(045) 625-2999',  'MacArthur Highway, Brgy. Anunas, Angeles City – Tertiary Hospital', 'angeles', 'Anunas'),
+('AUF Medical Center Emergency',    'medical', '0919-059-7235',   'AUFMC 24/7 Emergency Mobile Line',                                 'angeles', 'Anunas'),
+('Angeles Medical Center',          'medical', '(045) 625-9389',  '57 Don Juico Ave., Perimeter Rd., Angeles City – Emergency',       'angeles', 'Anunas'),
+('Angeles Medical Center Main',     'medical', '(045) 888-7150',  'Angeles Medical Center Main Inquiries & Admissions',               'angeles', 'Anunas'),
+('Angeles City Health Office',      'medical', '(045) 322-4237',  'Angeles City Health Office Emergency & Vaccination',               'angeles', 'all'),
+('Metro Angeles Medical Center',    'medical', '(045) 322-2671',  'Ninoy Aquino Ave., Angeles City – Secondary Hospital',             'angeles', 'all'),
+
+-- ── Medical – Mabalacat ───────────────────────────────────
+('Mabalacat City Community Hospital','medical','(045) 331-2001',  'Mabalacat City Community Hospital – Government',                   'mabalacat', 'all'),
+('Mabalacat City Health Office',    'medical', '(045) 331-4083',  'City Health Office, Mabalacat – Primary Care',                     'mabalacat', 'all'),
+('Makmak Hospital',                 'medical', '(045) 331-0806',  'Dau, Mabalacat City – Private Hospital',                           'mabalacat', 'Dau'),
+
+-- ── Medical – Other Municipalities ───────────────────────
+('Dr. Emigdio Cruz Memorial Hospital','medical','(045) 885-0737', 'San Simon, Pampanga – Government District Hospital',               'san_simon', 'all'),
+('R.P. Rodriguez Memorial Hospital','medical', '(045) 861-2336',  'Sto. Tomas, Pampanga – Government District Hospital',              'sto_tomas', 'all'),
+('Dr. Andres Luciano District Hospital','medical','(045) 866-0400','Arayat, Pampanga – Government District Hospital',                  'arayat', 'all'),
+('Diosdado Macapagal Memorial Hospital','medical','(045) 900-2734','Lubao, Pampanga – Government Hospital',                            'lubao', 'all'),
+('Sta. Lucia General Hospital',     'medical', '(045) 963-2102',  'Sta. Lucia, San Luis, Pampanga',                                   'san_luis', 'all'),
+('Porac District Hospital',         'medical', '(045) 436-0180',  'Porac, Pampanga – Government District Hospital',                   'porac', 'all'),
+('Pampanga Red Cross Chapter',      'medical', '(045) 961-2294',  'Red Cross Pampanga Chapter – Blood & Emergency Services',          'san_fernando', 'all'),
+
+-- ── Fire – San Fernando ───────────────────────────────────
+('BFP Regional Office 3',           'fire',    '(045) 457-2106',  'Matulungin St., DMGC, Maimpis, City of San Fernando',              'san_fernando', 'Maimpis'),
+('BFP Regional Office 3 – Mobile',  'fire',    '0943-700-3136',   'BFP Region 3 Mobile Emergency Line',                              'san_fernando', 'Maimpis'),
+('BFP Pampanga Provincial Office',  'fire',    '(045) 961-8344',  'Capitol Compound, City of San Fernando',                          'san_fernando', 'all'),
+('San Fernando City Fire Station',  'fire',    '(045) 322-2333',  'City Hall Compound, City of San Fernando',                        'san_fernando', 'all'),
+
+-- ── Fire – Angeles City ───────────────────────────────────
+('Angeles City Fire Station',       'fire',    '(045) 652-0206',  'Pulung Maragul, Angeles City Fire Station',                       'angeles', 'Pulung Maragul'),
+('Angeles City Fire – Mobile',      'fire',    '0931-047-5410',   'Angeles City BFP Mobile Emergency Line',                          'angeles', 'all'),
+
+-- ── Fire – Mabalacat ──────────────────────────────────────
+('Mabalacat City Fire Station',     'fire',    '0933-990-9960',   'BFP Mabalacat City Fire Station',                                 'mabalacat', 'all'),
+
+-- ── Fire – Other Municipalities ───────────────────────────
+('Apalit Fire Station',             'fire',    '(045) 885-7996',  'Apalit Municipal Compound, Pampanga',                             'apalit', 'all'),
+('Arayat Fire Station',             'fire',    '(045) 961-8344',  'Plazang Luma, Arayat, Pampanga',                                  'arayat', 'all'),
+('Bacolor Fire Station',            'fire',    '(045) 436-1828',  'Cabambangan, Bacolor, Pampanga',                                  'bacolor', 'all'),
+('Floridablanca Fire Station',      'fire',    '0946-923-4867',   'Poblacion, Floridablanca, Pampanga',                              'floridablanca', 'all'),
+('Candaba Fire Station',            'fire',    '0933-183-3427',   'San Agustin, Candaba, Pampanga',                                  'candaba', 'all'),
+('Lubao Fire Station',              'fire',    '(045) 961-8344',  'Lubao Municipal Hall, Pampanga',                                  'lubao', 'all'),
+('Guagua Fire Station',             'fire',    '(045) 900-1111',  'Guagua Municipal Compound, Pampanga',                             'guagua', 'all'),
+
+-- ── Disaster – DRRMO Offices ──────────────────────────────
+('Pampanga PDRRMO',                 'disaster','(045) 961-8344',  'Pampanga Provincial Disaster Risk Reduction & Management Office', 'san_fernando', 'all'),
+('Pampanga PDRRMO Mobile',          'disaster','0943-700-3145',   'Pampanga PDRRMO 24/7 Mobile Hotline',                             'san_fernando', 'all'),
+('San Fernando CDRRMO',             'disaster','(045) 963-6022',  'City of San Fernando Disaster Risk Reduction Management Office',  'san_fernando', 'all'),
+('Angeles City DRRMO',              'disaster','(045) 322-2870',  'Angeles City Disaster Risk Reduction Management Office',          'angeles', 'all'),
+('Mabalacat City DRRMO',            'disaster','(045) 331-4176',  'Mabalacat City Disaster Risk Reduction Management Office',        'mabalacat', 'all'),
+('Mexico MDRRMO',                   'disaster','(045) 960-3333',  'Mexico Municipal Disaster Risk Reduction Management Office',      'mexico', 'all'),
+('Lubao MDRRMO',                    'disaster','(045) 961-0107',  'Lubao Municipal DRRMO',                                           'lubao', 'all'),
+('Apalit MDRRMO',                   'disaster','(045) 885-1234',  'Apalit Municipal DRRMO',                                          'apalit', 'all'),
+('Porac MDRRMO',                    'disaster','(045) 436-0100',  'Porac Municipal DRRMO – Near Pinatubo Hazard Zone',               'porac', 'all'),
+('Pampanga EEWS – PHIVOLCS',        'disaster','(02) 8929-9254',  'Early Earthquake Warning System for Pampanga Region',             'national', 'all');
+
+-- ── Admin Account (password: password) ───────────────────
 
 INSERT INTO admin_users (username, password) VALUES
 ('admin', '$2y$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uSp/gi.a2');

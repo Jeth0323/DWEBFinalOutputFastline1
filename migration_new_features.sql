@@ -1,6 +1,5 @@
 USE fl_db;
 
---Activity log tablee
 CREATE TABLE IF NOT EXISTS activity_logs (
     id             INT AUTO_INCREMENT PRIMARY KEY,
     admin_username VARCHAR(50)  NOT NULL,

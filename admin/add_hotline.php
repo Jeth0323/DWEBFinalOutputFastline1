@@ -227,6 +227,9 @@ $users = $pdo->query("SELECT id, full_name, username, email, created_at FROM use
     <div class="brand"><i class="fas fa-phone-volume"></i> FastLine</div>
     <div class="nav-right">
         <span class="admin-chip"><i class="fas fa-shield-alt"></i> <?php echo htmlspecialchars($_SESSION['admin']); ?></span>
+        <a href="reports.php" class="btn-logout"><i class="fas fa-chart-bar"></i> Reports</a>
+        <a href="notifications.php" class="btn-logout"><i class="fas fa-bell"></i> Notifications</a>
+        <a href="logs.php" class="btn-logout"><i class="fas fa-history"></i> Logs</a>
         <a href="../index.php" class="btn-logout"><i class="fas fa-home"></i> View Site</a>
         <a href="logout.php" class="btn-logout"><i class="fas fa-sign-out-alt"></i> Logout</a>
     </div>
@@ -253,7 +256,7 @@ $users = $pdo->query("SELECT id, full_name, username, email, created_at FROM use
         <!-- Stats -->
         <div class="stats">
             <?php
-            $active   = count(array_filter($hotlines, fn($h) => $h['is_active'] ?? 1));
+            $active   = count(array_filter($hotlines, fn($h) => $h['is_active']));
             $inactive = count($hotlines) - $active;
             $cats = ['police'=>0,'medical'=>0,'fire'=>0,'disaster'=>0];
             foreach ($hotlines as $h) if (isset($cats[$h['category']])) $cats[$h['category']]++;
@@ -366,14 +369,14 @@ $users = $pdo->query("SELECT id, full_name, username, email, created_at FROM use
                         </thead>
                         <tbody>
                             <?php foreach ($hotlines as $h): ?>
-                            <tr class="<?php echo $h['is_active'] ?? 1 ? '' : 'inactive'; ?>">
+                            <tr class="<?php echo $h['is_active'] ? '' : 'inactive'; ?>">
                                 <td><?php echo htmlspecialchars($h['name']); ?></td>
                                 <td><span class="badge badge-<?php echo $h['category']; ?>"><?php echo ucfirst($h['category']); ?></span></td>
                                 <td><?php echo htmlspecialchars($h['phone']); ?></td>
                                 <td><?php echo htmlspecialchars($h['city']); ?></td>
                                 <td>
-                                    <span class="badge <?php echo ($h['is_active'] ?? 1) ? 'badge-active' : 'badge-inactive'; ?>">
-                                        <?php echo ($h['is_active'] ?? 1) ? 'Active' : 'Inactive'; ?>
+                                    <span class="badge <?php echo $h['is_active'] ? 'badge-active' : 'badge-inactive'; ?>">
+                                        <?php echo $h['is_active'] ? 'Active' : 'Inactive'; ?>
                                     </span>
                                 </td>
                                 <td>
@@ -386,8 +389,8 @@ $users = $pdo->query("SELECT id, full_name, username, email, created_at FROM use
                                         <form method="POST" action="" style="display:inline">
                                             <input type="hidden" name="action" value="toggle">
                                             <input type="hidden" name="id" value="<?php echo $h['id']; ?>">
-                                            <button type="submit" class="btn-toggle" title="<?php echo ($h['is_active'] ?? 1) ? 'Deactivate' : 'Activate'; ?>">
-                                                <i class="fas fa-<?php echo ($h['is_active'] ?? 1) ? 'toggle-on' : 'toggle-off'; ?>"></i>
+                                            <button type="submit" class="btn-toggle" title="<?php echo $h['is_active'] ? 'Deactivate' : 'Activate'; ?>">
+                                                <i class="fas fa-<?php echo $h['is_active'] ? 'toggle-on' : 'toggle-off'; ?>"></i>
                                             </button>
                                         </form>
                                         <!-- Delete -->
